@@ -16,10 +16,10 @@ Repo ini catatan perjalanan 30 hari gua belajar network automation dan cybersecu
 
 ### Minggu 1: Fondasi Python buat jaringan
 - [x] D1: Setup Repo + README
-- [ ] D2: Hello Network: Ping Satu Host
+- [x] D2: Hello Network: Ping Satu Host
 - [x] D3: Subnet Calculator CLI
-- [ ] D4: Ping Sweep Satu Subnet
-- [ ] D5: Host Checker dari File
+- [x] D4: Ping Sweep Satu Subnet
+- [x] D5: Host Checker dari File
 - [ ] D6: Catatan Mingguan (TIL) + rapihin README
 - [ ] D7: Refactor + Bikin Fungsi Reusable
 
