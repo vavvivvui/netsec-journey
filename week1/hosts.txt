@@ -1,0 +1,6 @@
+# daftar host yang mau dicek
+8.8.8.8
+1.1.1.1
+google.com
+github.com
+10.255.255.1
