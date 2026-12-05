@@ -1,21 +1,8 @@
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from ping_host import ping
+from netutils import baca_daftar, ping_banyak
 
 FILE_HOSTS = Path(__file__).with_name("hosts.txt")
-
-
-def baca_hosts(nama_file):
-    baris = Path(nama_file).read_text(encoding="utf-8").splitlines()
-    # buang baris kosong dan komentar (diawali #)
-    return [b.strip() for b in baris if b.strip() and not b.strip().startswith("#")]
-
-
-def cek_semua(hosts):
-    with ThreadPoolExecutor(max_workers=20) as pool:
-        hasil = list(pool.map(ping, hosts))
-    return dict(zip(hosts, hasil))
 
 
 def tampilkan(hasil):
@@ -36,13 +23,13 @@ if __name__ == "__main__":
     print("Host Checker")
     while True:
         try:
-            hosts = baca_hosts(FILE_HOSTS)
+            hosts = baca_daftar(FILE_HOSTS)
         except FileNotFoundError:
             print("File hosts.txt nggak ketemu di folder week1")
             break
 
         if hosts:
-            tampilkan(cek_semua(hosts))
+            tampilkan(ping_banyak(hosts))
         else:
             print("hosts.txt masih kosong, tambah host dulu (pilih a).")
 
