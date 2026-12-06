@@ -1,6 +1,7 @@
 """Fungsi bantu jaringan yang dipakai ulang di banyak program."""
 import ipaddress
 import platform
+import re 
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -8,14 +9,40 @@ from pathlib import Path
 KATA_KELUAR = ("q", "quit", "exit")
 
 
-def ping(host, timeout_ms=1000):
-    """Return True kalau host membalas ping."""
+POLA_WAKTU = re.compile(r"(?:time|waktu)\s*([=<])\s*([\d.]+)\s*ms", re.IGNORECASE)
+
+
+def _jalankan_ping(host, timeout_ms=1000):
+    """Jalanin ping sekali, return teks output-nya."""
     if platform.system().lower() == "windows":
         cmd = ["ping", "-n", "1", "-w", str(timeout_ms), host]
     else:
         cmd = ["ping", "-c", "1", "-W", str(max(1, timeout_ms // 1000)), host]
-    hasil = subprocess.run(cmd, capture_output=True, text=True)
-    return "TTL=" in hasil.stdout.upper()
+    return subprocess.run(cmd, capture_output=True, text=True).stdout
+
+
+def ping(host, timeout_ms=1000):
+    """Return True kalau host membalas ping."""
+    return "TTL=" in _jalankan_ping(host, timeout_ms).upper()
+
+
+def ping_detail(host, timeout_ms=1000):
+    """Return (hidup, latency_ms). latency_ms = None kalau mati atau nggak kebaca."""
+    teks = _jalankan_ping(host, timeout_ms)
+    hidup = "TTL=" in teks.upper()
+    ms = None
+    if hidup:
+        cocok = POLA_WAKTU.search(teks)
+        if cocok:
+            ms = float(cocok.group(2))
+    return hidup, ms
+
+
+def ping_detail_banyak(hosts, max_workers=20):
+    """Ping banyak host barengan. Return dict {host: (hidup, latency_ms)}."""
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        hasil = list(pool.map(ping_detail, hosts))
+    return dict(zip(hosts, hasil))
 
 
 def ping_banyak(hosts, max_workers=20):

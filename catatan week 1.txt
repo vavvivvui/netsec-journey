@@ -19,4 +19,4 @@
 
 
 ## Rencana minggu 2
-- Network automation: notif Telegram, latency logger, SSH pakai Netmiko.
+- Network automation: notif Telegram, latency logger, SSH pakai Netmiko. 

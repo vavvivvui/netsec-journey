@@ -1,2 +1,3 @@
 __pycache__/
 *.pyc
+week2/latency_log.csv
